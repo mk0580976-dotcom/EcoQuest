@@ -1,0 +1,158 @@
+let currentUser = null;
+let allUsers = [];
+
+// Загрузка при старте
+window.onload = function() {
+    loadFromStorage();
+    if (currentUser) {
+        openTab('game');
+        updateUserInfo();
+    }
+    updateRating();
+};
+
+// Хранение данных
+function loadFromStorage() {
+    try {
+        currentUser = JSON.parse(localStorage.getItem('ecoUser'));
+        allUsers = JSON.parse(localStorage.getItem('ecoAllUsers') || '[]');
+    } catch (e) {
+        console.log('Ошибка загрузки');
+    }
+}
+
+function saveToStorage() {
+    localStorage.setItem('ecoUser', JSON.stringify(currentUser));
+    localStorage.setItem('ecoAllUsers', JSON.stringify(allUsers));
+}
+
+// Вкладки
+function openTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+    
+    if (tabName === 'rating') {
+        updateRating();
+    }
+}
+
+// Регистрация
+function register() {
+    const name = document.getElementById('nameInput').value;
+    const school = document.getElementById('schoolSelect').value;
+    
+    if (!name || !school) {
+        alert('Заполни все поля!');
+        return;
+    }
+    
+    currentUser = {
+        id: Date.now(),
+        name: name,
+        school: school,
+        points: 0
+    };
+    
+    allUsers.push(currentUser);
+    saveToStorage();
+    
+    updateUserInfo();
+    openTab('game');
+    alert('Регистрация успешна!');
+}
+
+// Добавление баллов
+function addPoints(category, points) {
+    if (!currentUser) {
+        alert('Сначала зарегистрируйся!');
+        openTab('register');
+        return;
+    }
+    
+    currentUser.points += points;
+    
+    const userIndex = allUsers.findIndex(u => u.id === currentUser.id);
+    if (userIndex !== -1) {
+        allUsers[userIndex] = currentUser;
+    }
+    
+    saveToStorage();
+    updateUserInfo();
+    updateRating();
+    
+    alert(`+${points} баллов! Всего: ${currentUser.points}`);
+}
+
+// Обновление интерфейса
+function updateUserInfo() {
+    if (currentUser) {
+        document.getElementById('userName').textContent = currentUser.name;
+        document.getElementById('userSchool').textContent = currentUser.school;
+        document.getElementById('userPoints').textContent = currentUser.points;
+        document.getElementById('userCard').style.display = 'block';
+    }
+}
+
+// Рейтинг
+function updateRating() {
+    allUsers.sort((a, b) => b.points - a.points);
+    
+    let html = '<ol style="padding-left: 20px;">';
+    allUsers.slice(0, 10).forEach((user, index) => {
+        html += `<li>${user.name} (${user.school}) - ${user.points} баллов</li>`;
+    });
+    html += '</ol>';
+    
+    document.getElementById('ratingList').innerHTML = html || 'Нет участников';
+}
+
+// Экспорт/импорт
+function exportData() {
+    const data = {
+        users: allUsers,
+        exportDate: new Date().toISOString()
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ecoquest-data.json';
+    a.click();
+    
+    alert('Данные экспортированы!');
+}
+
+function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                allUsers = data.users || [];
+                saveToStorage();
+                updateRating();
+                alert('Данные импортированы!');
+            } catch {
+                alert('Ошибка чтения файла');
+            }
+        };
+        
+        reader.readAsText(file);
+    };
+    
+    input.click();
+}

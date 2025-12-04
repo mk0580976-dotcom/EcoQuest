@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЭкоКвест - Сортировка мусора</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ШАПКА -->
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-leaf"></i> ЭКОКВЕСТ</h1>
+            <p>Отсканируй QR-код → Выбери мусор → Получи баллы!</p>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="container">
+        <!-- ИНФОРМАЦИЯ О ПОЛЬЗОВАТЕЛЕ -->
+        <div class="user-card" id="userCard">
+            <div class="user-info">
+                <h3><i class="fas fa-user"></i> <span id="userName">Гость</span></h3>
+                <p><i class="fas fa-school"></i> Школа: <span id="userSchool">Не выбрана</span></p>
+                <div class="points">
+                    <i class="fas fa-star"></i> Баллы: <span id="userPoints">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКИ -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('register')">Регистрация</button>
+            <button class="tab-btn" onclick="openTab('game')">Игра</button>
+            <button class="tab-btn" onclick="openTab('rating')">Рейтинг</button>
+        </div>
+
+        <!-- РЕГИСТРАЦИЯ -->
+        <div id="register" class="tab-content active">
+            <div class="card">
+                <h2><i class="fas fa-user-plus"></i> Регистрация</h2>
+                <input type="text" id="nameInput" placeholder="Твоё имя" class="form-input">
+                <select id="schoolSelect" class="form-input">
+                    <option value="">Выбери школу</option>
+                    <option>Школа №1</option>
+                    <option>Школа №2</option>
+                    <option>Школа №3</option>
+                    <option>Другая школа</option>
+                </select>
+                <button onclick="register()" class="btn">Начать игру</button>
+            </div>
+        </div>
+
+        <!-- ИГРА -->
+        <div id="game" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-trash-alt"></i> Выбери тип мусора</h2>
+                <div class="trash-buttons">
+                    <button onclick="addPoints('plastic', 10)" class="trash-btn plastic">
+                        🥤 Пластик<br><small>+10 баллов</small>
+                    </button>
+                    <button onclick="addPoints('paper', 8)" class="trash-btn paper">
+                        📄 Бумага<br><small>+8 баллов</small>
+                    </button>
+                    <button onclick="addPoints('glass', 15)" class="trash-btn glass">
+                        🍶 Стекло<br><small>+15 баллов</small>
+                    </button>
+                    <button onclick="addPoints('metal', 20)" class="trash-btn metal">
+                        🥫 Металл<br><small>+20 баллов</small>
+                    </button>
+                    <button onclick="addPoints('hazardous', 25)" class="trash-btn hazardous">
+                        ⚠️ Опасные<br><small>+25 баллов</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- РЕЙТИНГ -->
+        <div id="rating" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-trophy"></i> Топ-10 игроков</h2>
+                <div id="ratingList">Загрузка...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ПОДВАЛ -->
+    <footer class="footer">
+        <p>ЭкоКвест v1.0 | Данные сохраняются в браузере</p>
+        <button onclick="exportData()" class="btn-small">💾 Экспорт</button>
+        <button onclick="importData()" class="btn-small">📥 Импорт</button>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
